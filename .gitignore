@@ -1,0 +1,4 @@
+hlds/
+logs/
+*.bin
+.env

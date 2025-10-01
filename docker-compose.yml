@@ -1,0 +1,8 @@
+services:
+  cs16:
+    build: .
+    container_name: cs16-server-oldSc00L
+    ports:
+      - "27015:27015/udp"
+      - "27015:27015/tcp"
+    restart: unless-stopped
