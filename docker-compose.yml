@@ -1,8 +1,12 @@
+
 services:
   cs16:
     build: .
-    container_name: cs16-server-oldSc00L
+    container_name: cs16-server
     ports:
       - "27015:27015/udp"
       - "27015:27015/tcp"
+    volumes:
+      - ./logs:/home/csgo/hlds/cstrike/logs
+      - ./secrets/rcon.cfg:/home/csgo/hlds/cstrike/rcon.cfg:ro  # <-- монтируем секрет
     restart: unless-stopped

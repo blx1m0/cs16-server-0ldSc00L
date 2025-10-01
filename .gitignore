@@ -1,4 +1,6 @@
 hlds/
+steamcmd/
 logs/
 *.bin
 .env
+secrets/
