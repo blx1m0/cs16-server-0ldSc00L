@@ -44,6 +44,31 @@ Tips / Подсказки:
 - Путь HLDS внутри контейнера: `/home/steam/steamcmd/hlds`.
 - Именованный том `hlds-data` сохраняет карты/конфиги/логи между перезапусками.
 
+## Modules (plug-ins) / Модули (плагины)
+- Place modules under `./modules/<name>/install.sh` on host. All `install.sh` are executed automatically at startup before HLDS runs. Installers receive HLDS path as first arg.
+- Example: YaPB bots module is provided in `modules/yapb/install.sh`.
+
+- Располагаете модули в `./modules/<имя>/install.sh` на хосте. Все `install.sh` автоматически выполняются при старте до запуска HLDS. Путь HLDS приходит первым аргументом.
+- Пример: модуль ботов YaPB в `modules/yapb/install.sh`.
+
+Add/remove module / Добавить/удалить модуль:
+```bash
+# add / добавить
+mkdir -p modules/my-module
+cat > modules/my-module/install.sh <<'SH'
+#!/usr/bin/env sh
+set -eu
+HLDS_DIR="$1"
+# ... download/copy files into "$HLDS_DIR/cstrike" ...
+SH
+chmod +x modules/my-module/install.sh
+
+docker compose restart cs16
+
+# remove / удалить
+rm -rf modules/my-module
+```
+
 ## Configuration / Конфигурация
 - Main server config is `/home/steam/steamcmd/hlds/cstrike/server.cfg` (created on first start).
 - You can exec into container to edit configs:

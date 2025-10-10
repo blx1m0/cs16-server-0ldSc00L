@@ -42,6 +42,19 @@ EOF
   su -l steam -s /bin/sh -c "\"$STEAMCMD_DIR/steamcmd.sh\" +runscript \"$UPDATE_SCRIPT\""
 fi
 
+# Install optional modules from /modules (host-mounted)
+# Установка опциональных модулей из /modules (смонтировано с хоста)
+if [[ -d "/modules" ]]; then
+  echo "[entrypoint] Installing modules from /modules..."
+  # Iterate modules/*/install.sh and execute as root
+  # Проходим по modules/*/install.sh и выполняем от root
+  find /modules -maxdepth 2 -type f -name install.sh -print | sort | while read -r installer; do
+    echo "[entrypoint] Running module installer: $installer"
+    chmod +x "$installer" || true
+    "$installer" "$HLDS_DIR" || echo "[entrypoint] Module failed: $installer"
+  done
+fi
+
 CFG_DIR="$HLDS_DIR/cstrike"
 mkdir -p "$CFG_DIR"
 SERVER_CFG="$CFG_DIR/server.cfg"

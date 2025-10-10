@@ -32,6 +32,8 @@ services:
     volumes:
       - hlds-data:/home/steam/steamcmd/hlds  # persistent HLDS files
                                             # постоянные файлы HLDS
+      - ./modules:/modules:ro               # plug-in modules directory (install scripts)
+                                            # директория модулей (скрипты установки)
     restart: unless-stopped     # restart policy
                                 # политика рестарта
 
