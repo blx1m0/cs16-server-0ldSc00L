@@ -69,6 +69,38 @@ docker compose restart cs16
 rm -rf modules/my-module
 ```
 
+## AMX Mod X
+- Installed via module: `modules/amxmodx/install.sh` (auto-run at container start).
+- Main configs: `/home/steam/steamcmd/hlds/cstrike/addons/amxmodx/configs/`.
+- Admins: edit `users.ini`, example (full admin by SteamID):
+```
+; format: "STEAM_ID" "flags" "password" "access"
+"STEAM_0:1:123456" "abcdefgjkmnopqrstu" "" "ce"
+```
+- Common commands (in console or chat with `amx_` prefix):
+  - `amx_help` — list commands
+  - `amxmodmenu` — main menu
+  - `amx_kick <name|#userid>` — kick player
+  - `amx_ban <name|#userid> <minutes> <reason>` — ban
+  - `amx_map <mapname>` — change map
+  - `amx_cvar <cvar> <value>` — set cvar
+
+## AMX Mod X (RU)
+- Устанавливается модулем: `modules/amxmodx/install.sh` (автозапуск при старте контейнера).
+- Основные конфиги: `/home/steam/steamcmd/hlds/cstrike/addons/amxmodx/configs/`.
+- Админы: правьте `users.ini`, пример (полные права по SteamID):
+```
+; формат: "STEAM_ID" "flags" "password" "access"
+"STEAM_0:1:123456" "abcdefgjkmnopqrstu" "" "ce"
+```
+- Частые команды (в консоли или чат с префиксом `amx_`):
+  - `amx_help` — список команд
+  - `amxmodmenu` — главное меню
+  - `amx_kick <name|#userid>` — кик
+  - `amx_ban <name|#userid> <minutes> <reason>` — бан
+  - `amx_map <mapname>` — смена карты
+  - `amx_cvar <cvar> <value>` — установка cvar
+
 ## Configuration / Конфигурация
 - Main server config is `/home/steam/steamcmd/hlds/cstrike/server.cfg` (created on first start).
 - You can exec into container to edit configs:
