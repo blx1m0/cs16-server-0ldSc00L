@@ -35,6 +35,7 @@ if [[ "${UPDATE_ON_START:-1}" == "1" ]]; then
 @sSteamCmdForcePlatformType linux
 force_install_dir $HLDS_DIR
 login anonymous
+app_update 70 validate
 app_set_config 90 mod cstrike
 app_update 90 validate
 quit
