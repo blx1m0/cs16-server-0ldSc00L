@@ -1,20 +1,49 @@
-FROM ubuntu:18.04
+############################################################
+# CS 1.6 HLDS Docker image based on cm2network/steamcmd   #
+# Образ для CS 1.6 HLDS на базе cm2network/steamcmd        #
+############################################################
+FROM cm2network/steamcmd:root
 
-RUN apt-get update && \
-    apt-get install -y lib32gcc1 lib32stdc++6 && \
-    rm -rf /var/lib/apt/lists/*
+# Runtime paths
+# Рабочие пути
+ENV HLDS_DIR=/hlds \
+    STEAMCMD_DIR=/home/steam/steamcmd
 
-RUN useradd -m -u 1000 csgo
-USER csgo
-WORKDIR /home/csgo
+# Prepare installation directory (mounted as a volume at runtime)
+# Подготовка каталога установки (монтируется как volume при запуске)
+RUN mkdir -p "$HLDS_DIR"
 
-# Копируем HLDS (имя папки на хосте не влияет — копируем содержимое)
-COPY --chown=csgo:csgo hlds /home/csgo/hlds
+# Entrypoint script: installs/updates HLDS and starts the server
+# Entrypoint-скрипт: устанавливает/обновляет HLDS и запускает сервер
+COPY entrypoint.sh /entrypoint.sh
 
-# Даём права
-RUN chmod +x /home/csgo/hlds/hlds_run
+# Make entrypoint executable
+# Делаем entrypoint исполняемым
+RUN chmod +x /entrypoint.sh
 
-EXPOSE 27015/udp 27015/tcp
+# Exposed ports (game/query)
+# Порты (игровой/запросы)
+EXPOSE 27015/tcp 27015/udp 27020/udp
 
-# Запускаем из корня hlds
-CMD ["/home/csgo/hlds/hlds_run", "-game", "cstrike", "+map", "de_dust2", "-port", "27015"]
+# Default environment variables
+# Значения переменных по умолчанию
+ENV MAP=de_dust2 \
+    MAXPLAYERS=16 \
+    HOSTNAME="CS 1.6 Server" \
+    RCON_PASSWORD=changeme \
+    SV_PASSWORD= \
+    SV_LAN=0 \
+    UPDATE_ON_START=1
+
+# HLDS files volume for persistence
+# Том для постоянного хранения файлов HLDS
+VOLUME ["/hlds"]
+
+# Work directory
+# Рабочий каталог
+WORKDIR /hlds
+
+# Start sequence
+# Последовательность запуска
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["/hlds/hlds_run", "-console", "-game", "cstrike", "+map", "de_dust2", "+maxplayers", "16"]

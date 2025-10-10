@@ -3,10 +3,21 @@ services:
   cs16:
     build: .
     container_name: cs16-server
+    environment:
+      - MAP=de_dust2
+      - MAXPLAYERS=16
+      - HOSTNAME=CS 1.6 Server
+      - RCON_PASSWORD=changeme
+      - SV_LAN=0
+      - UPDATE_ON_START=1
     ports:
       - "27015:27015/udp"
       - "27015:27015/tcp"
+      - "27020:27020/udp"
     volumes:
-      - ./logs:/home/csgo/hlds/cstrike/logs
-      - ./secrets/rcon.cfg:/home/csgo/hlds/cstrike/rcon.cfg:ro  # <-- монтируем секрет
+      - hlds-data:/hlds
+      - ./config/server.cfg:/hlds/cstrike/server.cfg:ro
     restart: unless-stopped
+
+volumes:
+  hlds-data:
