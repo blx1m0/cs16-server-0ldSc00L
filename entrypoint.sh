@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-#!/usr/bin/env bash
 # ----------------------------------------------------------------------------
 # HLDS entrypoint for CS 1.6
 # - Installs/updates HLDS via steamcmd
@@ -13,17 +12,8 @@
 # ----------------------------------------------------------------------------
 set -euo pipefail
 
-HLDS_DIR="${HLDS_DIR:-/hlds}"
+HLDS_DIR="${HLDS_DIR:-/home/steam/steamcmd/hlds}"
 STEAMCMD_DIR="${STEAMCMD_DIR:-/home/steam/steamcmd}"
-
-mkdir -p "$HLDS_DIR"
-# Some FS (NTFS/CIFS) may ignore chown — continue as root
-# На некоторых FS (NTFS/CIFS) chown игнорируется — продолжаем от root
-
-if [[ "${UPDATE_ON_START:-1}" == "1" ]]; then
-  echo "[entrypoint] Updating HLDS via steamcmd (root)..."
-  "$STEAMCMD_DIR/steamcmd.sh" +force_install_dir "$HLDS_DIR" +login anonymous +app_update 90 validate +quit
-fi
 
 MAP_ARG="${MAP:-de_dust2}"
 MAXPLAYERS_ARG="${MAXPLAYERS:-16}"
@@ -31,6 +21,26 @@ HOSTNAME_ARG="${HOSTNAME:-CS 1.6 Server}"
 RCON_PASSWORD_ARG="${RCON_PASSWORD:-changeme}"
 SV_PASSWORD_ARG="${SV_PASSWORD:-}"
 SV_LAN_ARG="${SV_LAN:-0}"
+
+mkdir -p "$HLDS_DIR"
+# Ensure writable dir and proper ownership for steam user
+# Обеспечиваем запись и корректного владельца для пользователя steam
+chown -R steam:steam "$HLDS_DIR" || true
+chmod -R 0777 "$HLDS_DIR" || true
+
+if [[ "${UPDATE_ON_START:-1}" == "1" ]]; then
+  echo "[entrypoint] Updating HLDS via steamcmd (root)..."
+  UPDATE_SCRIPT="/tmp/hlds_update.txt"
+  cat > "$UPDATE_SCRIPT" <<EOF
+@sSteamCmdForcePlatformType linux
+force_install_dir $HLDS_DIR
+login anonymous
+app_set_config 90 mod cstrike
+app_update 90 validate
+quit
+EOF
+  su -l steam -s /bin/sh -c "\"$STEAMCMD_DIR/steamcmd.sh\" +runscript \"$UPDATE_SCRIPT\""
+fi
 
 CFG_DIR="$HLDS_DIR/cstrike"
 mkdir -p "$CFG_DIR"
@@ -46,10 +56,10 @@ grep -qE "^sv_lan\s+" "$SERVER_CFG" || echo "sv_lan $SV_LAN_ARG" >> "$SERVER_CFG
 
 # Start HLDS
 # Запускаем HLDS
-if [[ $# -gt 0 && "$1" != "/hlds/hlds_run" ]]; then
+if [[ $# > 0 && "$1" != "$HLDS_DIR/hlds_run" ]]; then
   exec "$@"
 fi
 
-exec /hlds/hlds_run -console -game cstrike +map "$MAP_ARG" +maxplayers "$MAXPLAYERS_ARG"
+exec "$HLDS_DIR/hlds_run" -console -game cstrike +map "$MAP_ARG" +maxplayers "$MAXPLAYERS_ARG"
 
 

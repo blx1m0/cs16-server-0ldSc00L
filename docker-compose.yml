@@ -1,23 +1,40 @@
+# CS 1.6 HLDS server via Docker Compose
+# Сервер CS 1.6 HLDS через Docker Compose
 
 services:
   cs16:
-    build: .
-    container_name: cs16-server
+    build: .                    # build local image
+                                # собрать локальный образ
+    container_name: cs16-server # container name
+                                # имя контейнера
+    user: "0:0"                 # run as root for reliable writes to volume
+                                # запуск от root для надёжной записи в том
     environment:
-      - MAP=de_dust2
-      - MAXPLAYERS=16
-      - HOSTNAME=CS 1.6 Server
-      - RCON_PASSWORD=changeme
-      - SV_LAN=0
-      - UPDATE_ON_START=1
+      - MAP=de_dust2            # default map
+                                # карта по умолчанию
+      - MAXPLAYERS=16           # players limit
+                                # лимит игроков
+      - HOSTNAME=CS 1.6 Server  # server name
+                                # имя сервера
+      - RCON_PASSWORD=changeme  # rcon password (change!)
+                                # пароль rcon (замените!)
+      - SV_LAN=0                # 0=internet, 1=LAN
+                                # 0=интернет, 1=локальная сеть
+      - UPDATE_ON_START=1       # auto update HLDS on start
+                                # автообновление HLDS при старте
     ports:
-      - "27015:27015/udp"
-      - "27015:27015/tcp"
-      - "27020:27020/udp"
+      - "27015:27015/udp"       # game port (UDP)
+                                # игровой порт (UDP)
+      - "27015:27015/tcp"       # query port (TCP)
+                                # порт запросов (TCP)
+      - "27020:27020/udp"       # HLTV (UDP)
+                                # HLTV (UDP)
     volumes:
-      - hlds-data:/hlds
-      - ./config/server.cfg:/hlds/cstrike/server.cfg:ro
-    restart: unless-stopped
+      - hlds-data:/home/steam/steamcmd/hlds  # persistent HLDS files
+                                            # постоянные файлы HLDS
+    restart: unless-stopped     # restart policy
+                                # политика рестарта
 
 volumes:
-  hlds-data:
+  hlds-data:                    # named volume for server data
+                                # именованный том для данных сервера

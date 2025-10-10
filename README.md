@@ -16,26 +16,45 @@
 - Установленные Docker и Docker Compose v2
 - Открытые порты UDP/TCP: 27015 (игра/запросы), 27020 (HLTV)
 
-## Quick start / Быстрый старт
+## Quick start (step-by-step) / Быстрый старт (по шагам)
 ```bash
-# build image / сборка образа
-docker compose build
+# 1) clone repo / клонировать репозиторий
+git clone <this-repo-url> cs16-server && cd cs16-server
 
-# start server in background / запуск сервера в фоне
+# 2) build image / собрать образ
+docker compose build --no-cache
+
+# 3) start server / запустить сервер
 docker compose up -d
 
-# follow logs / просмотр логов
+# 4) follow logs until 'VAC secure mode is activated' / ждать логов до строки
+#    'VAC secure mode is activated' (сервер готов)
 docker compose logs -f
+
+# 5) connect from CS 1.6 client / подключиться из клиента CS 1.6
+#    connect <server-ip>:27015
 ```
 
-## Configuration / Конфигурация
-- Edit `config/server.cfg` (mounted read-only to `/hlds/cstrike/server.cfg`).
-- Change env vars in `docker-compose.yml`:
-  - `MAP`, `MAXPLAYERS`, `HOSTNAME`, `RCON_PASSWORD`, `SV_PASSWORD` (optional), `SV_LAN`, `UPDATE_ON_START`.
+Tips / Подсказки:
+- Change env vars in `docker-compose.yml`: `MAP`, `MAXPLAYERS`, `HOSTNAME`, `RCON_PASSWORD`, `SV_LAN`.
+- HLDS files path inside container: `/home/steam/steamcmd/hlds`.
+- Named volume `hlds-data` persists maps/configs/logs between restarts.
 
-- Редактируйте `config/server.cfg` (монтируется read-only в `/hlds/cstrike/server.cfg`).
-- Меняйте переменные окружения в `docker-compose.yml`:
-  - `MAP`, `MAXPLAYERS`, `HOSTNAME`, `RCON_PASSWORD`, `SV_PASSWORD` (опционально), `SV_LAN`, `UPDATE_ON_START`.
+- Меняйте переменные окружения в `docker-compose.yml`: `MAP`, `MAXPLAYERS`, `HOSTNAME`, `RCON_PASSWORD`, `SV_LAN`.
+- Путь HLDS внутри контейнера: `/home/steam/steamcmd/hlds`.
+- Именованный том `hlds-data` сохраняет карты/конфиги/логи между перезапусками.
+
+## Configuration / Конфигурация
+- Main server config is `/home/steam/steamcmd/hlds/cstrike/server.cfg` (created on first start).
+- You can exec into container to edit configs:
+```bash
+docker exec -it cs16-server sh -lc 'vi /home/steam/steamcmd/hlds/cstrike/server.cfg'
+```
+- Основной конфиг сервера — `/home/steam/steamcmd/hlds/cstrike/server.cfg` (создаётся при первом старте).
+- Можно войти в контейнер и править конфиги:
+```bash
+docker exec -it cs16-server sh -lc 'vi /home/steam/steamcmd/hlds/cstrike/server.cfg'
+```
 
 ## Ports / Порты
 - 27015/udp, 27015/tcp — game/query
@@ -46,19 +65,25 @@ docker compose logs -f
 
 ## Data / Данные
 - Named volume `hlds-data` keeps all HLDS files including maps, configs, logs.
-- You can inspect or backup with `docker volume inspect` and `docker run --rm -v hlds-data:/hlds ...`.
+- You can backup with:
+```bash
+docker run --rm -v hlds-data:/home/steam/steamcmd/hlds -v "$PWD":/backup alpine sh -lc 'cd /home/steam/steamcmd && tar czf /backup/hlds-backup.tgz hlds'
+```
 
 - Именованный том `hlds-data` хранит все файлы HLDS: карты, конфиги, логи.
-- Для просмотра/бэкапа используйте `docker volume inspect` и `docker run --rm -v hlds-data:/hlds ...`.
+- Резервная копия:
+```bash
+docker run --rm -v hlds-data:/home/steam/steamcmd/hlds -v "$PWD":/backup alpine sh -lc 'cd /home/steam/steamcmd && tar czf /backup/hlds-backup.tgz hlds'
+```
 
 ## Troubleshooting / Диагностика
-- If installation loops with permissions errors, ensure you use named volume (default). Host bind mounts on NTFS/CIFS may block writes or chown.
+- If installation loops or fails with permissions: ensure you use the named volume (default) and the service runs as root (`user: "0:0"`).
 - Check logs with `docker compose logs -f`.
-- Validate ports are open on firewall.
+- Validate firewall allows UDP 27015 and 27020.
 
-- Если установка зацикливается с ошибками прав, используйте именованный том (по умолчанию). Bind-монты на NTFS/CIFS могут блокировать запись или chown.
+- Если установка зацикливается или рушится из‑за прав: используйте именованный том (по умолчанию) и запуск от root (`user: "0:0"`).
 - Проверяйте логи `docker compose logs -f`.
-- Убедитесь, что порты открыты в файрволе.
+- Убедитесь, что файрвол пропускает UDP 27015 и 27020.
 
 ## Commands / Команды
 ```bash

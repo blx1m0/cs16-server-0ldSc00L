@@ -6,7 +6,7 @@ FROM cm2network/steamcmd:root
 
 # Runtime paths
 # Рабочие пути
-ENV HLDS_DIR=/hlds \
+ENV HLDS_DIR=/home/steam/steamcmd/hlds \
     STEAMCMD_DIR=/home/steam/steamcmd
 
 # Prepare installation directory (mounted as a volume at runtime)
@@ -37,13 +37,13 @@ ENV MAP=de_dust2 \
 
 # HLDS files volume for persistence
 # Том для постоянного хранения файлов HLDS
-VOLUME ["/hlds"]
+VOLUME ["/home/steam/steamcmd/hlds"]
 
 # Work directory
 # Рабочий каталог
-WORKDIR /hlds
+WORKDIR /home/steam/steamcmd/hlds
 
 # Start sequence
 # Последовательность запуска
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["/hlds/hlds_run", "-console", "-game", "cstrike", "+map", "de_dust2", "+maxplayers", "16"]
+CMD ["/home/steam/steamcmd/hlds/hlds_run", "-console", "-game", "cstrike", "+map", "de_dust2", "+maxplayers", "16"]
